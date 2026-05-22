@@ -776,8 +776,14 @@ impl SandBox {
         {
             let ch = self.ch.as_mut().unwrap().lock().await;
             let start = Instant::now();
+            // Patched (resoluto, 2026-05-15): 10s → 60s.
+            // Upstream hard-coded 10s is too tight under 3-level KVM nesting
+            // (Windows → WSL2 → cube guest VM), where microVM cold boot
+            // routinely takes 15-30s. Matches the proposed (but unmerged)
+            // fix in TencentCloud/CubeSandbox PR#96. Revert when running on a
+            // bare-metal or 2-level-nested host.
             let ev = ch
-                .wait_notify(Duration::from_nanos(1000 * 1000 * 1000 * 10 as u64))
+                .wait_notify(Duration::from_nanos(1000 * 1000 * 1000 * 60 as u64))
                 .await?;
 
             if CH::NotifyEvent::VsockServerReady != ev {

@@ -33,6 +33,7 @@ VM_MEMORY_MB="${VM_MEMORY_MB:-8192}"
 VM_CPUS="${VM_CPUS:-4}"
 SSH_PORT="${SSH_PORT:-10022}"
 CUBE_API_PORT="${CUBE_API_PORT:-13000}"
+CUBE_PROXY_PORT="${CUBE_PROXY_PORT:-13080}"
 REQUIRE_NESTED_KVM="${REQUIRE_NESTED_KVM:-1}"
 VM_BACKGROUND="${VM_BACKGROUND:-0}"
 QEMU_PIDFILE="${QEMU_PIDFILE:-${WORK_DIR}/qemu.pid}"
@@ -136,7 +137,7 @@ QEMU_ARGS=(
   -smp "${VM_CPUS}"
   -device virtio-rng-pci
   -drive if=virtio,format=qcow2,file="${IMAGE_PATH}"
-  -nic user,model=virtio-net-pci,hostfwd=tcp::"${SSH_PORT}"-:22,hostfwd=tcp::"${CUBE_API_PORT}"-:3000
+  -nic user,model=virtio-net-pci,hostfwd=tcp::"${SSH_PORT}"-:22,hostfwd=tcp::"${CUBE_API_PORT}"-:3000,hostfwd=tcp:127.0.0.1:"${CUBE_PROXY_PORT}"-:80
 )
 
 if [[ "${VM_BACKGROUND}" == "1" ]]; then
